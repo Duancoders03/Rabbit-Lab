@@ -13,12 +13,17 @@ Hệ thống được tổ chức khoa học nhằm phân tách rõ ràng giữa
 RabbitMQ/
 ├── docs/                                          # Tài liệu đặc tả và thiết kế kiến trúc chuyên sâu
 │   ├── level1_work_queue_dlq_spec.md              # Hướng dẫn chi tiết Level 1 (Work Queue & DLQ)
+│   ├── level2_topic_work_queue_dlq_spec.md        # Hướng dẫn chi tiết Level 2 (Topic + Work Queue + DLQ)
 │   ├── rabbitmq_practice_spec.md                  # Sổ tay thực hành RabbitMQ toàn tập
 │   └── topic_work_queue_dlq_architecture.md       # Bản thiết kế kiến trúc Topic + Work Queue + DLQ
 ├── src/                                           # Mã nguồn ứng dụng
-│   └── level1_work_queue_dlq/                     # Triển khai Lab Level 1 (Work Queue + DLQ)
-│       ├── publisher.js                           # Web API giả lập gửi yêu cầu xuất báo cáo PDF
-│       └── worker.js                              # Dịch vụ nền nhận task, render PDF & xử lý lỗi sang DLQ
+│   ├── level1_work_queue_dlq/                     # Triển khai Lab Level 1 (Work Queue + DLQ)
+│   │   ├── publisher.js                           # Web API giả lập gửi yêu cầu xuất báo cáo PDF
+│   │   └── worker.js                              # Dịch vụ nền nhận task, render PDF & xử lý lỗi sang DLQ
+│   └── level2_topic_work_queue_dlq/                # Triển khai Lab Level 2 (Topic + Work Queue + DLQ)
+│       ├── publisher.js                           # Order Service (Phát các sự kiện đơn hàng)
+│       ├── inventory_worker.js                    # Dịch vụ Kho (Lắng nghe order.event.paid)
+│       └── notification_worker.js                 # Dịch vụ Thông báo (Lắng nghe order.event.*)
 ├── .gitignore                                     # Danh sách loại trừ cấu hình Git
 ├── package.json                                   # Cấu hình dự án & thư viện NPM (amqplib)
 └── package-lock.json
@@ -61,5 +66,6 @@ node src/level1_work_queue_dlq/publisher.js
 Để nắm vững lý thuyết và các kịch bản kiểm thử trong dự án này, bạn hãy tham khảo các tài liệu chuyên đề chi tiết sau trong thư mục `docs/`:
 
 *   🚀 **[Đặc tả thực hành Level 1](./docs/level1_work_queue_dlq_spec.md):** Khám phá mô hình phân phối tải bất đồng bộ (Work Queue), cơ chế Prefetch = 1, xác nhận thủ công và cách giả lập lỗi logic nghiệp vụ để đẩy tin nhắn sang DLQ.
+*   🔥 **[Đặc tả thực hành Level 2](./docs/level2_topic_work_queue_dlq_spec.md):** Triển khai kiến trúc nâng cao tích hợp **Topic Exchange + Work Queue + DLQ** giả lập hệ thống E-Commerce E-Fulfillment ngoài thực tế.
 *   🧭 **[Bản thiết kế kiến trúc nâng cao](./docs/topic_work_queue_dlq_architecture.md):** Phân tích mô hình kiến trúc đỉnh cao kết hợp giữa **Topic Exchange + Work Queue + DLQ** áp dụng trong các hệ thống Microservices hiện nay kèm các Best Practices thực chiến khi đi làm (Graceful Shutdown, Exponential Backoff, Idempotency).
 *   📚 **[Sổ tay thực hành RabbitMQ toàn tập](./docs/rabbitmq_practice_spec.md):** Bản đồ chọn lọc công nghệ giúp phân biệt giữa kiến trúc hàn lâm và các giải pháp thực tế trên Production.

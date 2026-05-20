@@ -34,13 +34,10 @@ RabbitMQ/
 │   ├── level1_work_queue_dlq/    # Xử lý background jobs (Ví dụ: Xuất báo cáo PDF)
 │   │   ├── publisher.js
 │   │   └── worker.js
-│   ├── level2_topic_exchange/    # Kiến trúc Event-Driven (Sự kiện Đơn hàng)
-│   │   ├── order_publisher.js
-│   │   ├── inventory_service.js
-│   │   └── email_service.js
-│   └── level3_dlq_retry/         # Quản trị lỗi & Khôi phục tin nhắn lỗi
-│       ├── consumer_with_dlq.js
-│       └── dlq_monitor.js
+│   ├── level2_topic_work_queue_dlq/ # Kiến trúc Event-Driven nâng cao (Topic Exchange + Work Queue + DLQ)
+│   │   ├── publisher.js          # Order Service (Phát các sự kiện đơn hàng)
+│   │   ├── inventory_worker.js   # Dịch vụ Kho (Lắng nghe order.event.paid)
+│   │   └── notification_worker.js # Dịch vụ Thông báo (Lắng nghe order.event.*)
 ```
 
 ---
