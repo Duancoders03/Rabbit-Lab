@@ -1,4 +1,4 @@
-# ĐẶC TẢ LỚP HỌC THỰC HÀNH - LEVEL 1: WORK QUEUE
+# ĐẶC TẢ LỚP HỌC THỰC HÀNH - LEVEL 1: WORK QUEUE & DLQ
 ## Đề tài: Hệ thống Xuất Báo cáo Doanh thu Bất đồng bộ có Tích hợp Hàng đợi Lỗi (PDF Report Generation with DLQ)
 
 Mục tiêu của bài thực hành này là giúp bạn hiểu và cấu hình hoàn chỉnh mô hình **Work Queue (Task Queue)** tích hợp cơ chế chịu lỗi nâng cao **Dead Letter Queue (DLQ)** trong thực tế. Chúng ta sẽ giải quyết bài toán xử lý tác vụ nặng (heavy computation task) bằng cách đẩy ra nền (background process) thông qua RabbitMQ, đồng thời đảm bảo xử lý tin nhắn lỗi một cách an toàn và chuyên nghiệp.
@@ -52,13 +52,13 @@ graph TD
 ```text
 RabbitMQ/
 ├── docs/
-│   ├── level1_work_queue_spec.md  (Tài liệu này)
+│   ├── level1_work_queue_dlq_spec.md  (Tài liệu này)
 │   ├── rabbitmq_practice_spec.md
 │   └── topic_work_queue_dlq_architecture.md
 ├── .gitignore
 ├── package.json
 └── src/
-    └── level1_work_queue/
+    └── level1_work_queue_dlq/
         ├── publisher.js       # Giả lập Web API gửi yêu cầu xuất báo cáo kèm cấu hình DLQ
         └── worker.js          # Dịch vụ nền nhận task, render PDF và xử lý lỗi logic sang DLQ
 ```
@@ -67,13 +67,13 @@ RabbitMQ/
 
 ## 💻 Chi tiết Triển khai Code Thực tế
 
-### 1. File Publisher (`src/level1_work_queue/publisher.js`)
+### 1. File Publisher (`src/level1_work_queue_dlq/publisher.js`)
 * Khai báo kết nối, tạo channel.
 * Thiết lập hệ thống Exchange và Queue phụ trách DLQ: `report_dlx` (Direct Exchange), `report_dlq` (Queue), liên kết qua Routing Key `report_failed`.
 * Khai báo Queue chính `report_tasks_with_dlq` có thiết lập các đối số trỏ về DLX và Routing Key lỗi.
 * Gửi 5 yêu cầu thử nghiệm: `REP-001` đến `REP-005` (trong đó `REP-002` là task chứa lỗi logic để test DLQ).
 
-### 2. File Worker (`src/level1_work_queue/worker.js`)
+### 2. File Worker (`src/level1_work_queue_dlq/worker.js`)
 * Thiết lập cấu trúc hạ tầng tương tự Publisher để đảm bảo tính bất biến (Idempotent).
 * Cài đặt `channel.prefetch(1)`.
 * Đăng ký consume với `noAck: false` (bắt buộc xác nhận thủ công).
@@ -88,11 +88,11 @@ RabbitMQ/
 ### Thử nghiệm 1: Kiểm thử Luồng Thành công & Phân phối Tải công bằng (Fair Dispatch)
 * **Cách làm:** Mở 2 cửa sổ Terminal chạy song song 2 Worker:
   ```bash
-  node src/level1_work_queue/worker.js
+  node src/level1_work_queue_dlq/worker.js
   ```
 * **Chạy Publisher:** Ở cửa sổ thứ 3, chạy:
   ```bash
-  node src/level1_work_queue/publisher.js
+  node src/level1_work_queue_dlq/publisher.js
   ```
 * **Kết quả mong muốn:** 5 task được chia đều cho 2 Worker dựa trên tốc độ xử lý thực tế (Worker nào làm xong trước sẽ nhận task tiếp theo thông qua cơ chế `prefetch(1)`).
 

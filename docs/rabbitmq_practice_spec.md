@@ -31,7 +31,7 @@ docker run -d --name rabbitmq-ecommerce -p 5672:5672 -p 15672:15672 rabbitmq:3-m
 ```text
 RabbitMQ/
 ├── src/
-│   ├── level1_work_queue/        # Xử lý background jobs (Ví dụ: Xuất báo cáo PDF)
+│   ├── level1_work_queue_dlq/    # Xử lý background jobs (Ví dụ: Xuất báo cáo PDF)
 │   │   ├── publisher.js
 │   │   └── worker.js
 │   ├── level2_topic_exchange/    # Kiến trúc Event-Driven (Sự kiện Đơn hàng)

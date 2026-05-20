@@ -12,11 +12,11 @@ Hệ thống được tổ chức khoa học nhằm phân tách rõ ràng giữa
 ```text
 RabbitMQ/
 ├── docs/                                          # Tài liệu đặc tả và thiết kế kiến trúc chuyên sâu
-│   ├── level1_work_queue_spec.md                  # Hướng dẫn chi tiết Level 1 (Work Queue & DLQ)
+│   ├── level1_work_queue_dlq_spec.md              # Hướng dẫn chi tiết Level 1 (Work Queue & DLQ)
 │   ├── rabbitmq_practice_spec.md                  # Sổ tay thực hành RabbitMQ toàn tập
 │   └── topic_work_queue_dlq_architecture.md       # Bản thiết kế kiến trúc Topic + Work Queue + DLQ
 ├── src/                                           # Mã nguồn ứng dụng
-│   └── level1_work_queue/                         # Triển khai Lab Level 1
+│   └── level1_work_queue_dlq/                     # Triển khai Lab Level 1 (Work Queue + DLQ)
 │       ├── publisher.js                           # Web API giả lập gửi yêu cầu xuất báo cáo PDF
 │       └── worker.js                              # Dịch vụ nền nhận task, render PDF & xử lý lỗi sang DLQ
 ├── .gitignore                                     # Danh sách loại trừ cấu hình Git
@@ -44,14 +44,14 @@ npm install
 ### Bước 3: Khởi chạy Worker (Consumer) nhận tin nhắn
 Mở một Terminal mới và chạy Worker để bắt đầu lắng nghe tác vụ:
 ```bash
-node src/level1_work_queue/worker.js
+node src/level1_work_queue_dlq/worker.js
 ```
 *(Nếu muốn kiểm tra cơ chế phân phối tải công bằng - **Fair Dispatch**, hãy mở thêm 1 Terminal nữa và chạy lệnh trên để chạy song song 2 Workers).*
 
 ### Bước 4: Khởi chạy Publisher (Web API) gửi tin nhắn
 Mở một Terminal khác và kích hoạt luồng đẩy tác vụ giả lập:
 ```bash
-node src/level1_work_queue/publisher.js
+node src/level1_work_queue_dlq/publisher.js
 ```
 
 ---
@@ -60,6 +60,6 @@ node src/level1_work_queue/publisher.js
 
 Để nắm vững lý thuyết và các kịch bản kiểm thử trong dự án này, bạn hãy tham khảo các tài liệu chuyên đề chi tiết sau trong thư mục `docs/`:
 
-*   🚀 **[Đặc tả thực hành Level 1](./docs/level1_work_queue_spec.md):** Khám phá mô hình phân phối tải bất đồng bộ (Work Queue), cơ chế Prefetch = 1, xác nhận thủ công và cách giả lập lỗi logic nghiệp vụ để đẩy tin nhắn sang DLQ.
+*   🚀 **[Đặc tả thực hành Level 1](./docs/level1_work_queue_dlq_spec.md):** Khám phá mô hình phân phối tải bất đồng bộ (Work Queue), cơ chế Prefetch = 1, xác nhận thủ công và cách giả lập lỗi logic nghiệp vụ để đẩy tin nhắn sang DLQ.
 *   🧭 **[Bản thiết kế kiến trúc nâng cao](./docs/topic_work_queue_dlq_architecture.md):** Phân tích mô hình kiến trúc đỉnh cao kết hợp giữa **Topic Exchange + Work Queue + DLQ** áp dụng trong các hệ thống Microservices hiện nay kèm các Best Practices thực chiến khi đi làm (Graceful Shutdown, Exponential Backoff, Idempotency).
 *   📚 **[Sổ tay thực hành RabbitMQ toàn tập](./docs/rabbitmq_practice_spec.md):** Bản đồ chọn lọc công nghệ giúp phân biệt giữa kiến trúc hàn lâm và các giải pháp thực tế trên Production.
