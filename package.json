@@ -4,13 +4,19 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start:store": "node src/publisher.js",
+    "start:inventory": "node src/workers/inventory_worker.js",
+    "start:notification": "node src/workers/notification_worker.js",
+    "audit:inventory-dlq": "node src/utils/audit_dlq.js ecommerce.inventory_failed_dlq",
+    "audit:notification-dlq": "node src/utils/audit_dlq.js ecommerce.notification_failed_dlq"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "amqplib": "^2.0.1"
+    "amqplib": "^2.0.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
   }
 }

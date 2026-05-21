@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RabbitMQ E-Commerce Order System Dashboard</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(17, 24, 39, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.4);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.4);
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.4);
+      --warning: #f59e0b;
+      --warning-glow: rgba(245, 158, 11, 0.4);
+      --purple: #8b5cf6;
+      --purple-glow: rgba(139, 92, 246, 0.4);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.15) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #60a5fa, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-primary { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-purple { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 992px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    /* Product Selection catalog */
+    .product-catalog {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .product-item {
+      background: rgba(31, 41, 55, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100px;
+    }
+
+    .product-item.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .product-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .product-price {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: rgba(31, 41, 55, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      margin-top: 0.75rem;
+      background: rgba(239, 68, 68, 0.03);
+      border: 1px dashed rgba(239, 68, 68, 0.15);
+      padding: 0.75rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .checkbox-group.active {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .checkbox-group input {
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: var(--danger);
+      cursor: pointer;
+    }
+
+    .checkbox-group span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #fca5a5;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.875rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px var(--primary-glow);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--primary-glow);
+      filter: brightness(1.1);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Logs & Terminal Styling */
+    .terminal-container {
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+    }
+
+    .terminal-header {
+      background: rgba(31, 41, 55, 0.9);
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .terminal-controls {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .terminal-body {
+      flex: 1;
+      background: rgba(10, 14, 23, 0.95);
+      border: 1px solid var(--border-color);
+      border-radius: 0 0 12px 12px;
+      padding: 1.25rem;
+      overflow-y: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .log-line {
+      display: flex;
+      flex-direction: column;
+      border-left: 3px solid transparent;
+      padding-left: 0.6rem;
+    }
+
+    .log-meta {
+      display: flex;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.1rem;
+    }
+
+    .log-msg {
+      word-break: break-all;
+    }
+
+    .log-sys { border-left-color: #60a5fa; color: #93c5fd; }
+    .log-pub { border-left-color: var(--success); color: #a7f3d0; }
+    .log-wrk-inv { border-left-color: #f472b6; color: #fbcfe8; }
+    .log-wrk-notif { border-left-color: #c084fc; color: #e9d5ff; }
+    .log-success { border-left-color: var(--success); color: #34d399; }
+    .log-warn { border-left-color: var(--warning); color: #fcd34d; }
+    .log-err { border-left-color: var(--danger); color: #fca5a5; }
+    .log-dlq { border-left-color: #d8b4fe; color: #e9d5ff; }
+
+    .empty-logs {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-muted);
+      height: 100%;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .empty-logs svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--text-muted);
+      opacity: 0.4;
+    }
+
+    /* Statistics cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(17, 24, 39, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 0.25rem;
+    }
+
+    .stat-val.primary { color: #60a5fa; }
+    .stat-val.success { color: #34d399; }
+    .stat-val.danger { color: #f87171; }
+    .stat-val.purple { color: #c084fc; }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div style="margin-bottom: 0.5rem;">
+        <span class="badge badge-primary">RabbitMQ E-Commerce</span>
+        <span class="badge badge-purple">Work Queue + Topic Exchange + DLQ</span>
+      </div>
+      <h1>Hệ Thống Đơn Hàng & Xử Lý Fulfillment</h1>
+      <p class="subtitle">Mô phỏng kiến trúc vi dịch vụ Event-Driven chịu lỗi bền bỉ ngoài đời thực</p>
+    </header>
+
+    <!-- Thống kê -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Tổng Đơn Đã Phát (Published)</div>
+        <div class="stat-val primary" id="stat-published">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hoàn Thành Kho (Fulfillment)</div>
+        <div class="stat-val success" id="stat-inventory">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đã Gửi Email (Notification)</div>
+        <div class="stat-val purple" id="stat-notification">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đơn Hủy/Lỗi Sang DLQ</div>
+        <div class="stat-val danger" id="stat-dlq">0</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Checkout Store Panel -->
+      <div class="card">
+        <h2 class="card-title">
+          <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24">
+            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+          </svg>
+          Đặt Hàng Online (Checkout Simulation)
+        </h2>
+
+        <form id="order-form">
+          <div class="form-group">
+            <label>Chọn sản phẩm mua:</label>
+            <div class="product-catalog">
+              <div class="product-item selected" data-id="p1" data-name="Bàn phím cơ Custom" data-price="2500000">
+                <span class="product-name">Bàn phím cơ Custom</span>
+                <span class="product-price">2,500,000 VND</span>
+              </div>
+              <div class="product-item selected" data-id="p2" data-name="Chuột Gaming Wireless" data-price="1200000">
+                <span class="product-name">Chuột Gaming Wireless</span>
+                <span class="product-price">1,200,000 VND</span>
+              </div>
+              <div class="product-item" data-id="p3" data-name="Tai nghe Noise-canceling" data-price="4500000">
+                <span class="product-name">Tai nghe Chống Ồn</span>
+                <span class="product-price">4,500,000 VND</span>
+              </div>
+              <div class="product-item" data-id="p4" data-name="Màn hình 2K IPS 144Hz" data-price="6800000">
+                <span class="product-name">Màn hình 2K IPS</span>
+                <span class="product-price">6,800,000 VND</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-name">Họ Tên Khách Hàng</label>
+            <input type="text" id="cust-name" value="Nguyễn Văn A" required>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-email">Địa Chỉ Email (Nhận hóa đơn)</label>
+            <input type="text" id="cust-email" value="vana@gmail.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="order-state">Trạng Thái Đơn Hàng (Routing Key Event)</label>
+            <select id="order-state">
+              <option value="paid" selected>Thanh Toán Thành Công (order.paid)</option>
+              <option value="created">Chỉ Tạo Đơn Mới (order.created)</option>
+              <option value="cancelled">Hủy Đơn Hàng (order.cancelled)</option>
+            </select>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+              * <b>order.paid</b>: Kích hoạt cả dịch vụ Kho và dịch vụ Email.<br>
+              * <b>order.created/cancelled</b>: Chỉ kích hoạt dịch vụ Email (mô hình wildcard Topic Exchange).
+            </p>
+          </div>
+
+          <!-- Lỗi giả lập -->
+          <div class="checkbox-group" id="err-inv-group">
+            <input type="checkbox" id="err-inv">
+            <span>⚠️ Giả Lập Lỗi Hệ Thống Kho (Fulfillment Crash)</span>
+          </div>
+          
+          <div class="checkbox-group" id="err-notif-group" style="margin-top: 0.5rem;">
+            <input type="checkbox" id="err-notif">
+            <span>⚠️ Giả Lập Sai Email (Notification Delivery Fail)</span>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top: 1.5rem;" id="checkout-btn">
+            <span>Bấm Đặt Hàng & Thanh Toán</span>
+            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24">
+              <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Console Log Terminal -->
+      <div class="terminal-container">
+        <div class="terminal-header">
+          <div class="terminal-controls">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <div class="terminal-title">Microservices Realtime Bus Logs</div>
+          <button id="clear-console" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer;">Xóa Logs</button>
+        </div>
+        <div class="terminal-body" id="terminal">
+          <div class="empty-logs" id="empty-logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <p>Hệ thống bus sự kiện sẵn sàng. Hãy bấm đặt hàng để theo dõi luồng thông tin truyền tải bất đồng bộ giữa các vi dịch vụ.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Product catalog interactive selection
+    const productItems = document.querySelectorAll('.product-item');
+    productItems.forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.toggle('selected');
+      });
+    });
+
+    // Checkbox highlights
+    const errInv = document.getElementById('err-inv');
+    const errNotif = document.getElementById('err-notif');
+    
+    errInv.addEventListener('change', () => {
+      document.getElementById('err-inv-group').classList.toggle('active', errInv.checked);
+    });
+    errNotif.addEventListener('change', () => {
+      document.getElementById('err-notif-group').classList.toggle('active', errNotif.checked);
+    });
+
+    const form = document.getElementById('order-form');
+    const terminal = document.getElementById('terminal');
+    const emptyLogs = document.getElementById('empty-logs');
+    const clearBtn = document.getElementById('clear-console');
+
+    const statPublished = document.getElementById('stat-published');
+    const statInventory = document.getElementById('stat-inventory');
+    const statNotification = document.getElementById('stat-notification');
+    const statDlq = document.getElementById('stat-dlq');
+
+    let counts = {
+      published: 0,
+      inventory: 0,
+      notification: 0,
+      dlq: 0
+    };
+
+    function appendLog(type, service, message) {
+      if (emptyLogs) {
+        emptyLogs.remove();
+      }
+
+      const line = document.createElement('div');
+      line.className = `log-line log-${type}`;
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'log-meta';
+      const now = new Date().toLocaleTimeString();
+      metaDiv.innerHTML = `<span>[${now}]</span><span>[${service}]</span>`;
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'log-msg';
+      
+      let icon = '⚙️';
+      if (type === 'pub') icon = '📥';
+      if (type === 'success') icon = '✅';
+      if (type === 'warn') icon = '⚠️';
+      if (type === 'err') icon = '❌';
+      if (type === 'dlq') icon = '☠️';
+      if (type === 'sys') icon = '⚡';
+
+      msgDiv.innerText = `${icon} ${message}`;
+
+      line.appendChild(metaDiv);
+      line.appendChild(msgDiv);
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    clearBtn.addEventListener('click', () => {
+      terminal.innerHTML = '';
+      terminal.appendChild(emptyLogs);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const selectedProducts = [];
+      document.querySelectorAll('.product-item.selected').forEach(item => {
+        selectedProducts.push(item.getAttribute('data-name'));
+      });
+
+      const customerName = document.getElementById('cust-name').value;
+      const customerEmail = document.getElementById('cust-email').value;
+      const orderState = document.getElementById('order-state').value;
+
+      // Force empty products list if simulation checkbox is ticked
+      const itemsToSend = errInv.checked ? [] : selectedProducts;
+      const emailToSend = errNotif.checked ? 'invalid_email_format' : customerEmail;
+
+      appendLog('sys', 'Web Store', `Gửi đơn hàng thanh toán tới Order API Service...`);
+
+      try {
+        const response = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer: customerName,
+            email: emailToSend,
+            items: itemsToSend,
+            state: orderState
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          appendLog('pub', 'Order-Service', `Khởi tạo đơn hàng ${data.orderId} thành công. Sự kiện [order.${orderState}] đã đẩy lên Exchange!`);
+          counts.published++;
+          statPublished.innerText = counts.published;
+
+          // Reset forms to default
+          errInv.checked = false;
+          errNotif.checked = false;
+          document.getElementById('err-inv-group').classList.remove('active');
+          document.getElementById('err-notif-group').classList.remove('active');
+        } else {
+          appendLog('err', 'Order-Service', `Không thể xử lý checkout: ${data.message}`);
+        }
+      } catch (err) {
+        appendLog('err', 'Network', `Lỗi kết nối tới Server: ${err.message}`);
+      }
+    });
+
+    // Subscribe to SSE realtime events
+    const eventSource = new EventSource('/api/logs');
+
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      
+      // Map back-end internal logging types to front-end visual types
+      let logType = 'sys';
+      if (data.type === 'pub') logType = 'pub';
+      if (data.type === 'wrk') {
+        logType = data.service.includes('Inventory') ? 'wrk-inv' : 'wrk-notif';
+      }
+      if (data.type === 'success') logType = 'success';
+      if (data.type === 'warn') logType = 'warn';
+      if (data.type === 'err') logType = 'err';
+      if (data.type === 'dlq') logType = 'dlq';
+
+      appendLog(logType, data.service, data.message);
+
+      // Increment live statistics counters
+      if (data.type === 'success') {
+        if (data.service.includes('Inventory')) {
+          counts.inventory++;
+          statInventory.innerText = counts.inventory;
+        } else if (data.service.includes('Notification')) {
+          counts.notification++;
+          statNotification.innerText = counts.notification;
+        }
+      } else if (data.type === 'dlq') {
+        counts.dlq++;
+        statDlq.innerText = counts.dlq;
+      }
+    };
+
+    eventSource.onerror = (err) => {
+      console.error('SSE connection lost. Reconnecting...');
+    };
+  </script>
+</body>
+</html>
